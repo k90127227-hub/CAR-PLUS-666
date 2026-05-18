@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>格上長租報價試算</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Microsoft JhengHei',sans-serif;background:#eef1f8;color:#1a1a2e;font-size:14px;line-height:1.5}
+
+.hd{background:#003b7e;color:#fff;padding:15px;display:flex;align-items:center;justify-content:space-between;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.hd-l{display:flex;align-items:center;gap:12px}
+.hd-icon{width:40px;height:40px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+.hd-t{font-size:16px;font-weight:700}
+.hd-s{font-size:11px;opacity:.7;margin-top:2px}
+
+.wrap{max-width:820px;margin:0 auto;padding:12px}
+
+/* 公式說明 */
+.formula{background:#1e3a5f;color:#fff;border-radius:9px;padding:14px;margin-bottom:12px;font-size:13px;line-height:1.8}
+.formula b{color:#7ec8f4}
+.formula .note{font-size:11px;color:rgba(255,255,255,.6);margin-top:6px;line-height:1.6}
+
+/* card */
+.card{background:#fff;border:1px solid #dde3ef;border-radius:9px;overflow:hidden;margin-bottom:12px}
+.ch{background:#f5f7fc;border-bottom:1px solid #e2e8f4;padding:10px 14px;font-size:13px;font-weight:700;color:#003b7e;display:flex;align-items:center;gap:5px}
+.cb{padding:14px}
+
+/* 手機版直式佈局 */
+.g2{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+
+/* field */
+.f{margin-bottom:12px}
+.f:last-child{margin-bottom:0}
+.f label{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:5px}
+.f input, .f select{width:100%;height:44px;border:1px solid #ccd3e0;border-radius:6px;padding:0 12px;font-size:15px;font-family:inherit;background:#fff;transition:border .15s}
+.f input:focus, .f select:focus{outline:none;border-color:#003b7e;box-shadow:0 0 0 2px rgba(0,59,126,.1)}
+.f input.ro{background:#f5f7fc;color:#555;cursor:default}
+.f .hint{font-size:11px;color:#777;margin-top:4px}
+.tag{font-size:10px;padding:2px 6px;border-radius:3px;margin-left:4px;font-weight:400;vertical-align:middle}
+.tag.blue{background:#003b7e;color:#fff}
+.tag.amber{background:#b45309;color:#fff}
+
+/* 結果 */
+.result{background:#003b7e;border-radius:9px;overflow:hidden;margin-bottom:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.rg{display:flex;flex-direction:column}
+.ri{padding:16px 12px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.12)}
+.ri:last-child{border-bottom:none}
+.rl{font-size:12px;color:rgba(255,255,255,.7);margin-bottom:6px;line-height:1.4}
+.rv2{font-size:26px;font-weight:700;color:#fff}
+.rs{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+
+/* 明細 */
+.detail{background:#fff;border:1px solid #dde3ef;border-radius:9px;margin-bottom:12px}
+.dg{display:flex;flex-direction:column}
+.dc{padding:14px}
+.dc:first-child{border-bottom:1px solid #f0f3f8}
+.dt{font-size:13px;font-weight:700;color:#003b7e;margin-bottom:10px}
+.dr{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;font-size:13px;border-bottom:1px solid #f5f7fb}
+.dr:last-child{border-bottom:none;font-weight:700;font-size:14px;padding-top:10px;color:#003b7e}
+.dk{color:#444}
+.dk small{display:block;font-size:10px;color:#888;font-weight:400;margin-top:2px;line-height:1.3}
+.dv{font-weight:600;white-space:nowrap;margin-left:8px}
+.dv.amber{color:#b45309}
+.dv.green{color:#2e7d32}
+
+/* 另計費用 */
+.other{background:#f9fbfd;border:1px solid #e2e8f4;border-radius:9px;padding:14px;margin:0 14px 14px}
+.other-t{font-size:12px;font-weight:700;color:#555;margin-bottom:10px}
+.other-g{display:flex;flex-direction:column;gap:12px}
+
+/* 警示 */
+.alert{border-radius:6px;padding:10px 14px;font-size:12px;margin-bottom:12px;display:flex;align-items:center;gap:6px;line-height:1.4}
+.alert.warn{background:#fef9ec;border:1px solid #f0d070;color:#92400e}
+.alert.ok{background:#f0faf0;border:1px solid #a8d5a8;color:#2e7d32}
+
+/* 診斷 */
+.diag{background:#fff;border:2px solid #4a90d9;border-radius:9px;overflow:hidden;margin-bottom:12px}
+.dh{background:#e8f2fb;border-bottom:1px solid #c0d8f0;padding:10px 14px;font-size:13px;font-weight:700;color:#1a5fa8}
+.db{padding:14px}
+.diag-input-group{display:flex;flex-direction:column;gap:10px}
+.drow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:5px;margin-bottom:4px;font-size:13px;gap:8px}
+.drow.ok{background:#f0faf0}
+.drow.warn{background:#fff8e1}
+.drow.err{background:#fdecea}
+.drow .dl{color:#444;line-height:1.3}
+.drow .dval{font-weight:600;white-space:nowrap;text-align:right}
+.dsum{border-top:2px solid #dde;margin-top:6px;padding-top:10px;font-size:13px;font-weight:700;flex-wrap:wrap}
+.ddiff{font-weight:700;font-size:13px;white-space:nowrap}
+.ddiff.pos{color:#c0392b}
+.ddiff.neg{color:#2e7d32}
+.dfix{margin-top:10px;border-radius:6px;padding:10px 12px;font-size:12px;line-height:1.8}
+.dfix.ok{background:#f0faf0;border:1px solid #a8d5a8;color:#2e7d32}
+.dfix.warn{background:#fff8e1;border:1px solid #f0d070;color:#7a5000}
+.dfix.err{background:#fdecea;border:1px solid #f5c6c6;color:#8b1a1a}
+
+/* 按鈕 */
+.btn-row{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #f0f3f8}
+.btn{flex:1;height:44px;padding:0 10px;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center}
+.btn-outline{background:#fff;color:#003b7e;border:1px solid #003b7e}
+.btn-green{background:#2e7d32;color:#fff}
+
+/* 💻 電腦與平板還原為多欄佈局 */
+@media (min-width: 600px) {
+  body{font-size:13px}
+  .f input, .f select, .btn{height:34px;font-size:13px}
+  .g2{display:grid;grid-template-columns:1fr 1fr}
+  .rg{display:grid;grid-template-columns:repeat(3,1fr)}
+  .ri{border-bottom:none;border-right:1px solid rgba(255,255,255,.12)}
+  .ri:last-child{border-right:none}
+  .dg{display:grid;grid-template-columns:1fr 1fr}
+  .dc:first-child{border-bottom:none;border-right:1px solid #f0f3f8}
+  .other-g{display:grid;grid-template-columns:repeat(3,1fr)}
+  .diag-input-group{flex-direction:row;align-items:flex-end}
+  .btn-row{justify-content:flex-end}
+  .btn{flex:none;padding:0 16px}
+}
+
+@media print{
+  body{background:#fff}
+  .formula,.alert,.diag,.rate-tip,.rate-row,.other,.btn-row{display:none!important}
+  .wrap{max-width:100%;margin:0;padding:0}
+  .card,.result,.detail{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="hd-l">
+    <div class="hd-icon">🚗</div>
+    <div>
+      <div class="hd-t">格上汽車租賃 — 長租報價試算</div>
+      <div class="hd-s">長租月租金試算工具 ｜ 保費依公司提供成本填入</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="formula">
+    <b>月租金</b> ＝
+    <b>折舊</b>（車輛成本 − 殘值）÷ 期數 ＋
+    <b>利息</b>（成本 ＋ 殘值）÷ 2 × 利率 ÷ 12 ＋
+    <b>月保費</b>（年保費 ÷ 12）＋
+    <b>代步車月費</b>（選填）＋
+    <b>牌燃稅</b> ÷ 期數 ＋ <b>規費</b> ÷ 期數 ＋ <b>驗車費</b> ÷ 期數
+    <div class="note">
+      ⚠ 年保費請依<b style="color:#ffc">公司提供的成本數字</b>填入，直接帶入計算，不另行估算<br>
+      ⚠ 公式輸出值＝含稅月租金，直接對應系統「送件月租金」，<b style="color:#f99">無需再乘 ×1.05</b><br>
+      ⚠ 牌燃稅、規費：格上系統「一次收回，不計成本」，<b style="color:#f99">不列入月租金公式</b>，於下方另行記錄
+    </div>
+  </div>
+
+  <div class="g2">
+
+    <div class="card">
+      <div class="ch">💰 車輛成本</div>
+      <div class="cb">
+        <div class="f">
+          <label>牌價（元）</label>
+          <input type="number" id="f-list" placeholder="請輸入" oninput="syncDisc('amt')" onkeyup="syncDisc('amt')" onblur="syncDisc('amt')">
+        </div>
+        <div class="f">
+          <label>折價（元）<span class="tag amber">與系統折價欄一致</span></label>
+          <input type="number" id="f-damt" value="0" oninput="syncDisc('amt')" onkeyup="syncDisc('amt')" onblur="syncDisc('amt')">
+          <div class="hint" id="dpct-hint"></div>
+        </div>
+        <div class="f">
+          <label>折扣率（%）<span class="tag blue">自動換算</span></label>
+          <input type="number" id="f-dpct" value="0" step="0.01" oninput="syncDisc('pct')" onkeyup="syncDisc('pct')" onblur="syncDisc('pct')">
+        </div>
+        <div class="f">
+          <label>佣金（元）</label>
+          <input type="number" id="f-comm" value="0" oninput="calc()" onkeyup="calc()" onblur="calc()">
+        </div>
+        <div class="f">
+          <label>配件（元）</label>
+          <input type="number" id="f-acc" value="0" oninput="calc()" onkeyup="calc()" onblur="calc()">
+        </div>
+        <div class="f">
+          <label>車輛成本<span class="tag blue">自動</span></label>
+          <input type="number" id="f-vc" class="ro" readonly>
+          <div class="hint" id="vc-hint"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch">📋 租賃條件</div>
+      <div class="cb">
+        <div class="f">
+          <label>期數（月）</label>
+          <select id="f-n" onchange="onN()" onclick="onN()">
+            <option value="12">12 個月</option>
+            <option value="24">24 個月</option>
+            <option value="36" selected>36 個月</option>
+            <option value="48">48 個月</option>
+            <option value="60">60 個月</option>
+          </select>
+        </div>
+        <div class="f">
+          <label>報價利率（%）</label>
+          <input type="number" id="f-r" value="5.50" step="0.1" oninput="calc()" onkeyup="calc()" onblur="calc()">
+        </div>
+        <div class="f">
+          <label>殘值（元）<span class="tag amber">需與系統一致</span></label>
+          <input type="number" id="f-res" value="0" oninput="calc()" onkeyup="calc()" onblur="calc()">
+          <div class="hint" id="res-hint"></div>
+        </div>
+        <div class="f">
+          <label>保證金（元）</label>
+          <input type="number" id="f-dep" value="0">
+        </div>
+        <div class="f">
+          <label>年保費（元）<span class="tag amber">依公司提供成本填入</span></label>
+          <input type="number" id="f-ins" value="0" oninput="calc()" onkeyup="calc()" onblur="calc()">
+          <div class="hint" id="ins-hint"></div>
+        </div>
+        <div class="f">
+          <label>安心用車專案 — 代步車月費（元）<span class="tag blue">選填</span></label>
+          <input type="number" id="f-loaner" value="0" oninput="calc()" onkeyup="calc()" onblur="calc()">
+          <div class="hint" id="loaner-hint"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="alert warn" id="alert-box">⚠️ 年保費為 0，請依公司提供成本填入</div>
+
+  <div class="result">
+    <div class="rg">
+      <div class="ri">
+        <div class="rl">月租金（含稅）<br>＝ 系統「送件月租金」</div>
+        <div class="rv2" id="r-m">—</div>
+        <div class="rs">元 / 月</div>
+      </div>
+      <div class="ri">
+        <div class="rl">未稅月租金<br>（÷ 1.05，帳務參考）</div>
+        <div class="rv2" id="r-mt">—</div>
+        <div class="rs">元 / 月</div>
+      </div>
+      <div class="ri">
+        <div class="rl">年度節稅效益<br>（VAT 5% ＋ 營所稅 20%）</div>
+        <div class="rv2" id="r-tax">—</div>
+        <div class="rs">元 / 年</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail">
+    <div class="dg">
+      <div class="dc">
+        <div class="dt">📊 月租金組成明細</div>
+        <div class="dr">
+          <span class="dk">① 折舊分攤<small>（車輛成本 − 殘值）÷ 期數</small></span>
+          <span class="dv" id="d-dep">—</span>
+        </div>
+        <div class="dr">
+          <span class="dk">② 資金利息<small>（成本＋殘值）÷ 2 × 利率 ÷ 12</small></span>
+          <span class="dv" id="d-int">—</span>
+        </div>
+        <div class="dr">
+          <span class="dk">③ 月保費<small id="d-ins-sub">年保費 ÷ 12</small></span>
+          <span class="dv amber" id="d-ins">—</span>
+        </div>
+        <div class="dr" id="d-loaner-row" style="display:none">
+          <span class="dk">④ 安心用車 — 代步車月費</span>
+          <span class="dv amber" id="d-loaner">—</span>
+        </div>
+        <div class="dr" id="d-lic-row" style="display:none">
+          <span class="dk">⑤ 牌燃稅月攤<small id="d-lic-sub">牌燃稅 ÷ 期數</small></span>
+          <span class="dv" id="d-lic">—</span>
+        </div>
+        <div class="dr" id="d-reg-row" style="display:none">
+          <span class="dk">⑥ 規費月攤<small>規費 ÷ 期數</small></span>
+          <span class="dv" id="d-reg">—</span>
+        </div>
+        <div class="dr" id="d-insp-row" style="display:none">
+          <span class="dk">⑦ 驗車費月攤<small>驗車費 ÷ 期數</small></span>
+          <span class="dv" id="d-insp">—</span>
+        </div>
+        <div class="dr">
+          <span class="dk">月租金合計（含稅）</span>
+          <span class="dv" id="d-tot">—</span>
+        </div>
+      </div>
+      <div class="dc">
+        <div class="dt">🏛 法人節稅效益（年度）</div>
+        <div class="dr"><span class="dk">年租金（× 12）</span><span class="dv" id="t-yr">—</span></div>
+        <div class="dr"><span class="dk">進項稅額（× 5%）</span><span class="dv green" id="t-vat">—</span></div>
+        <div class="dr"><span class="dk">營所稅減免（× 20%）</span><span class="dv green" id="t-corp">—</span></div>
+        <div class="dr"><span class="dk">年度節稅合計</span><span class="dv green" id="t-tot">—</span></div>
+        <div style="margin-top:12px;background:#f5f7fc;border-radius:6px;padding:10px;font-size:12px;color:#555;line-height:2">
+          <b style="color:#003b7e">期數：</b><span id="s-n">—</span>｜<b style="color:#003b7e">利率：</b><span id="s-r">—</span>%<br>
+          <b style="color:#003b7e">殘值：</b><span id="s-res">—</span>（<span id="s-rp">—</span>）<br>
+          <b style="color:#b45309">年保費：</b><span id="s-ins">—</span>（費率 <span id="s-ir">—</span>）<br>
+          <b style="color:#003b7e">保證金：</b><span id="s-dep">—</span><br>
+          <b style="color:#555">未稅月租金：</b><span id="s-pre">—</span>（÷1.05）
+        </div>
+      </div>
+    </div>
+
+    <div class="other">
+      <div class="other-t">📌 一次性費用攤提入月租金（÷ 期數 or ÷ 12）</div>
+      <div class="other-g">
+        <div class="f" style="margin:0">
+          <label>牌燃稅（元）</label>
+          <input type="number" id="f-lic" value="0" oninput="calc()" onkeyup="calc()" onblur="calc()">
+          <div class="hint" id="lic-hint">月攤 = 牌燃稅 ÷ 期數</div>
+        </div>
+        <div class="f" style="margin:0">
+          <label>規費（元）</label>
+          <input type="number" id="f-reg" value="0" oninput="calc()" onkeyup="calc()" onblur="calc()">
+          <div class="hint" id="reg-hint">月攤 = 規費 ÷ 期數</div>
+        </div>
+        <div class="f" style="margin:0">
+          <label>驗車費（元）</label>
+          <input type="number" id="f-insp" value="0" oninput="calc()" onkeyup="calc()" onblur="calc()">
+          <div class="hint" id="insp-hint">月攤 = 驗車費 ÷ 期數</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="doReset()">🔄 重設</button>
+      <button class="btn btn-outline" onclick="doCopy()">📋 複製報價</button>
+      <button class="btn btn-green" onclick="window.print()">🖨 列印</button>
+    </div>
+  </div>
+
+  <div class="diag">
+    <div class="dh">🔍 系統對照診斷 — 貼入格上系統「送件月租金」，自動比對並反推正確保費</div>
+    <div class="db">
+      <div class="diag-input-group">
+        <div class="f" style="margin:0; width: 100%; max-width: 240px;">
+          <label>格上系統送件月租金（元）</label>
+          <input type="number" id="diag-sys" placeholder="例：31609" oninput="runDiag()" onkeyup="runDiag()" onblur="runDiag()">
+        </div>
+        <div style="font-size:12px;color:#666;padding-bottom:4px">← 貼入系統「送件月租金」欄數字，自動找差異</div>
+      </div>
+      <div id="diag-out" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STD_RATES = {12:4.8, 24:5.2, 36:5.5, 48:5.8, 60:6.0};
+
+const $   = id => document.getElementById(id);
+const v   = id => parseFloat(($( id).value||'').replace(/,/g,''))||0;
+const s   = id => $(id).value||'';
+const fmt = n  => Math.round(n).toLocaleString('zh-TW');
+const NT  = n  => 'NT$ '+fmt(n);
+
+function syncDisc(from){
+  const list = v('f-list');
+  if(from==='amt'){ if(list>0) $('f-dpct').value=(v('f-damt')/list*100).toFixed(2); }
+  else            { if(list>0) $('f-damt').value=Math.round(list*v('f-dpct')/100); }
+  calc();
+}
+
+function onN(){
+  $('f-r').value = STD_RATES[parseInt(s('f-n'))]||5.5;
+  calc();
+}
+
+function calc(){
+  const list=v('f-list'), dAmt=v('f-damt'), comm=v('f-comm'), acc=v('f-acc');
+  const buy = list - dAmt;
+  const vc  = buy + comm + acc;
+  $('f-vc').value = vc>0 ? Math.round(vc) : '';
+  $('vc-hint').textContent = list>0 ? `進價 ${fmt(buy)} ＋ 佣金 ${fmt(comm)} ＋ 配件 ${fmt(acc)}` : '';
+  $('dpct-hint').textContent = list>0&&dAmt>0 ? `折扣率 ${(dAmt/list*100).toFixed(2)}%` : '';
+
+  const res   = v('f-res');
+  const n     = parseInt(s('f-n'))||36;
+  const r     = v('f-r');
+  const insYr = v('f-ins');
+
+  $('res-hint').textContent = vc>0&&res>0 ? `佔車輛成本 ${(res/vc*100).toFixed(1)}%` : '';
+  const insRt = vc>0&&insYr>0 ? (insYr/vc*100).toFixed(2)+'%' : '—';
+  $('ins-hint').textContent = insYr>0 ? `月均 NT$ ${fmt(insYr/12)}，費率 ${insRt}` : '';
+
+  const al = $('alert-box');
+  if(insYr>0){
+    al.className='alert ok';
+    al.textContent='✅ 年保費 NT$ '+fmt(insYr)+'（費率 '+insRt+'），計算結果應與系統吻合';
+  } else {
+    al.className='alert warn';
+    al.textContent='⚠️ 年保費為 0，請依公司提供成本填入';
+  }
+
+  if(!vc||!n) {
+    ['r-m','r-mt','r-tax','d-dep','d-int','d-ins','d-tot','t-yr','t-vat','t-corp','t-tot'].forEach(id=>$(id).textContent='—');
+    return;
+  }
+
+  const loaner   = v('f-loaner');
+  const lic      = v('f-lic');
+  const reg      = v('f-reg');
+  const insp     = v('f-insp');
+  const dep      = (vc - res) / n;
+  const intst    = (vc + res) / 2 * (r / 12 / 100);
+  const insM     = insYr / 12;
+  const licM     = lic / n;
+  const regM     = reg / n;
+  const inspM    = insp / n;
+  
+  const monthly  = dep + intst + insM + loaner + licM + regM + inspM;
+  const monthlyPre = monthly / 1.05;
+  const annualPre= monthlyPre * 12;
+  const taxSave  = annualPre * 0.25;
+
+  $('r-m').textContent  = fmt(monthly);
+  $('r-mt').textContent = fmt(monthlyPre);
+  $('r-tax').textContent= fmt(taxSave);
+
+  $('d-dep').textContent = NT(dep);
+  $('d-int').textContent = NT(intst);
+  $('d-ins').textContent = insYr>0 ? NT(insM) : '⚠️ 未填';
+  $('d-ins-sub').textContent = insYr>0 ? `年保費 ${fmt(insYr)} ÷ 12（費率 ${insRt}）` : '年保費 ÷ 12';
+  $('loaner-hint').textContent = loaner>0 ? `含安心用車：月增 NT$ ${fmt(loaner)}` : '';
+  $('lic-hint').textContent  = lic>0  ? `月攤 NT$ ${fmt(licM)}` : `月攤 = 牌燃稅 ÷ ${n}`;
+  $('reg-hint').textContent  = reg>0  ? `月攤 NT$ ${fmt(regM)}` : `月攤 = 規費 ÷ ${n}`;
+  $('insp-hint').textContent = insp>0 ? `月攤 NT$ ${fmt(inspM)}` : `月攤 = 驗車費 ÷ ${n}`;
+
+  const showRow = (rowId, valId, cond, val) => {
+    $(rowId).style.display = cond ? '' : 'none';
+    if(cond) $(valId).textContent = NT(val);
+  };
+  showRow('d-loaner-row','d-loaner', loaner>0, loaner);
+  showRow('d-lic-row',   'd-lic',    licM>0,   licM);
+  showRow('d-reg-row',   'd-reg',    regM>0,   regM);
+  showRow('d-insp-row',  'd-insp',   inspM>0,  inspM);
+  $('d-tot').textContent = `${NT(monthly)}（含稅）`;
+
+  $('t-yr').textContent  = NT(annualPre);
+  $('t-vat').textContent = NT(annualPre*0.05);
+  $('t-corp').textContent= NT(annualPre*0.20);
+  $('t-tot').textContent = NT(taxSave);
+
+  $('s-n').textContent  = n+' 個月';
+  $('s-r').textContent  = r;
+  $('s-res').textContent= NT(res);
+  $('s-rp').textContent = vc>0?(res/vc*100).toFixed(1)+'%':'—';
+  $('s-ins').textContent= insYr>0?NT(insYr):'未填';
+  $('s-ir').textContent = insRt;
+  $('s-dep').textContent= NT(v('f-dep'));
+  $('s-pre').textContent= NT(monthlyPre);
+
+  runDiag();
+}
+
+function runDiag(){
+  const sysM = parseFloat($('diag-sys').value)||0;
+  const out  = $('diag-out');
+  if(!sysM){ out.innerHTML=''; return; }
+
+  const vc    = v('f-vc');
+  const res   = v('f-res');
+  const n     = parseInt(s('f-n'))||36;
+  const r     = v('f-r');
+  const insYr = v('f-ins');
+
+  const loaner= v('f-loaner');
+  const dep   = (vc - res) / n;
+  const intst = (vc + res) / 2 * (r / 12 / 100);
+  const insM  = insYr / 12;
+  const licM  = v('f-lic') / n;
+  const regM  = v('f-reg') / n;
+  const inspM = v('f-insp') / n;
+  const toolM = dep + intst + insM + loaner + licM + regM + inspM;
+  const gap   = toolM - sysM;
+  const gapAbs= Math.abs(gap);
+
+  const html=`
+  <div class="drow ok">
+    <span class="dl">① 折舊（${NT(vc)} − ${NT(res)}）÷ ${n}</span>
+    <span class="dval">${NT(dep)}</span>
+  </div>
+  <div class="drow ok">
+    <span class="dl">② 利息（成本+殘值）÷ 2 × ${r}% ÷ 12</span>
+    <span class="dval">${NT(intst)}</span>
+  </div>
+  <div class="drow ${insYr===0?'err':'ok'}">
+    <span class="dl">③ 月保費（年保費 ${fmt(insYr)} ÷ 12）</span>
+    <span class="dval">${insYr===0?'⚠️ 未填':NT(insM)}</span>
+  </div>
+  <div class="drow ${gapAbs<50?'ok':gapAbs<300?'warn':'err'} dsum">
+    <div class="dl">${gapAbs<50?'✅':'⚠️'} 工具月租金 <b style="color:#1a5fa8; margin-left: 8px;">系統：${NT(sysM)}</b></div>
+    <span class="dval" style="font-size:15px">${NT(toolM)} <span class="ddiff ${gap>0?'pos':'neg'}" style="font-size:13px; margin-left: 4px;">(${(gap>0?'+':'')+fmt(gap)})</span></span>
+  </div>`;
+
+  const fix = gapAbs<50
+    ? `<div class="dfix ok">✅ 計算吻合（誤差 NT$ ${fmt(gapAbs)}，四捨五入範圍內）</div>`
+    : `<div class="dfix warn">⚠️ 差距 NT$ ${fmt(gapAbs)}/月 — 請確認殘值、利率、車輛成本、年保費是否與系統一致</div>`;
+
+  out.innerHTML=`<div style="border:1px solid #dde;border-radius:6px;overflow:hidden">${html}</div>${fix}`;
+}
+
+function doCopy(){
+  const text=
+`【格上長租報價單】
+─────────────────────
+租期：${s('f-n')} 個月　利率：${s('f-r')}%
+牌　　價：NT$ ${fmt(v('f-list'))}
+車輛成本：NT$ ${fmt(v('f-vc'))}
+殘　　值：NT$ ${fmt(v('f-res'))}
+保 證 金：NT$ ${fmt(v('f-dep'))}
+年　保　費：NT$ ${fmt(v('f-ins'))}
+─────────────────────
+月租金：NT$ ${$('r-m').textContent} 元
+含稅報價：NT$ ${$('r-mt').textContent} 元
+年度節稅效益：NT$ ${$('r-tax').textContent} 元/年
+─────────────────────
+※本報價僅供參考，實際以正式合約為準`;
+  navigator.clipboard.writeText(text)
+    .then(()=>alert('✅ 已複製，可直接貼至 LINE / Email'))
+    .catch(()=>prompt('請手動複製：',text));
+}
+
+function doReset(){
+  ['f-list','f-damt','f-dpct','f-comm','f-acc','f-res','f-dep','f-ins','f-loaner','f-lic','f-reg','f-insp']
+    .forEach(id=>{$(id).value=(id==='f-list')?'':0;});
+  $('f-n').value='36'; $('f-r').value='5.50'; $('f-vc').value='';
+  ['vc-hint','res-hint','ins-hint','dpct-hint'].forEach(id=>$(id).textContent='');
+  $('d-ins-sub').textContent='年保費 ÷ 12';
+  ['r-m','r-mt','r-tax','d-dep','d-int','d-ins','d-tot',
+   't-yr','t-vat','t-corp','t-tot','s-n','s-r','s-res','s-rp','s-ins','s-ir','s-dep','s-pre']
+    .forEach(id=>$(id).textContent='—');
+  $('alert-box').className='alert warn';
+  $('alert-box').textContent='⚠️ 年保費為 0，請依公司提供成本填入';
+  $('diag-sys').value=''; $('diag-out').innerHTML='';
+}
+</script>
+</body>
+</html>
